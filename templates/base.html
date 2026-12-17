@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Algerian Forest Fires – FWI Prediction{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#prediction-workspace">Skip to prediction form</a>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c1.5 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.1.8-3.9 2-5.3.4 1.6 1.5 2.5 2.7 2.8-.6-2.2-.4-4.7.3-7.5z"/>
+            <path d="M4 21h16"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Algerian Forest Fires</span>
+          <span class="brand-subtitle">Wildfire Intelligence &bull; FWI</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#hero" class="nav-link">Overview</a>
+        <a href="#prediction-workspace" class="nav-link">Parameters</a>
+        <a href="#prediction-result" class="nav-link">FWI Output</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="hero" class="hero" style="background-image: url('{{ url_for('static', filename='images/hero-wildfire.jpg') }}');">
+      <div class="hero-overlay">
+        <div class="container">
+          <div class="hero-content">
+            <span class="hero-eyebrow">FOREST FIRE INTELLIGENCE</span>
+            <h1 class="hero-title">Forest Fire Weather Index Prediction</h1>
+            <p class="hero-description">
+              Analyze meteorological conditions and estimate the Fire Weather Index using a machine learning model trained on Algerian forest fire data.
+            </p>
+            <div class="hero-actions">
+              <a href="#prediction-workspace" class="btn-hero">
+                <span>Explore Prediction</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14"/>
+                  <path d="m19 12-7 7-7-7"/>
+                </svg>
+              </a>
+              <span class="hero-meta-note">Bejaia &amp; Sidi-Bel Abbes &bull; 9-Feature Ridge Regression</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Prediction Workspace -->
+    <section id="prediction-workspace" class="workspace" aria-labelledby="workspace-heading">
+      <div class="container">
+        <div class="workspace-header">
+          <div>
+            <span class="section-label">METEOROLOGICAL &amp; FUEL ANALYSIS</span>
+            <h2 id="workspace-heading" class="workspace-title">Fire Weather Index Estimator</h2>
+          </div>
+          <p class="workspace-subtitle">
+            Enter all nine atmospheric, fuel-moisture, and regional observation parameters to compute the model prediction.
+          </p>
+        </div>
+
+        <div class="workspace-grid">
+          <!-- Left Column: Prediction Form -->
+          <div class="form-panel">
+            <form action="{{ url_for('predict_datapoint') }}" method="POST" class="fwi-form">
+              <!-- Group A: Atmospheric Conditions -->
+              <fieldset class="field-group">
+                <legend class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Atmospheric Conditions</legend>
+                <div class="group-header">
+                  <div class="group-title-wrap">
+                    <span class="group-icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>
+                      </svg>
+                    </span>
+                    <h3 class="group-title">Atmospheric Conditions</h3>
+                  </div>
+                  <span class="group-tag">Group A &bull; 4 Inputs</span>
+                </div>
+
+                <div class="fields-grid fields-grid--2">
+                  <div class="form-field">
+                    <label for="Temperature" class="field-label">
+                      <span>Temperature<span class="field-required" aria-hidden="true">*</span></span>
+                      <span class="field-unit">&deg;C</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="Temperature"
+                      name="Temperature"
+                      class="field-input"
+                      step="any"
+                      placeholder="e.g. 31"
+                      required
+                    >
+                    <p class="field-hint">Noon air temperature in degrees Celsius</p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="RH" class="field-label">
+                      <span>Relative Humidity (RH)<span class="field-required" aria-hidden="true">*</span></span>
+                      <span class="field-unit">%</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="RH"
+                      name="RH"
+                      class="field-input"
+                      step="any"
+                      min="0"
+                      max="100"
+                      placeholder="e.g. 65"
+                      required
+                    >
+                    <p class="field-hint">Atmospheric relative humidity percentage</p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="Ws" class="field-label">
+                      <span>Wind Speed (Ws)<span class="field-required" aria-hidden="true">*</span></span>
+                      <span class="field-unit">km/h</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="Ws"
+                      name="Ws"
+                      class="field-input"
+                      step="any"
+                      min="0"
+                      placeholder="e.g. 15"
+                      required
+                    >
+                    <p class="field-hint">Surface wind speed in kilometers per hour</p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="Rain" class="field-label">
+                      <span>Rainfall<span class="field-required" aria-hidden="true">*</span></span>
+                      <span class="field-unit">mm</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="Rain"
+                      name="Rain"
+                      class="field-input"
+                      step="any"
+                      min="0"
+                      placeholder="e.g. 0.0"
+                      required
+                    >
+                    <p class="field-hint">24-hour accumulated rainfall in millimeters</p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Group B: Fire Weather Indicators -->
+              <fieldset class="field-group">
+                <legend class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Fire Weather Indicators</legend>
+                <div class="group-header">
+                  <div class="group-title-wrap">
+                    <span class="group-icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 14l4-4"/>
+                        <path d="M3.34 19a10 10 0 1 1 17.32 0"/>
+                      </svg>
+                    </span>
+                    <h3 class="group-title">Fire Weather Indicators</h3>
+                  </div>
+                  <span class="group-tag">Group B &bull; 3 Inputs</span>
+                </div>
+
+                <div class="fields-grid fields-grid--3">
+                  <div class="form-field">
+                    <label for="FFMC" class="field-label">
+                      <span>Fine Fuel Moisture Code (FFMC)<span class="field-required" aria-hidden="true">*</span></span>
+                    </label>
+                    <input
+                      type="number"
+                      id="FFMC"
+                      name="FFMC"
+                      class="field-input"
+                      step="any"
+                      placeholder="e.g. 84.5"
+                      required
+                    >
+                    <p class="field-hint">Surface litter moisture rating</p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="DMC" class="field-label">
+                      <span>Duff Moisture Code (DMC)<span class="field-required" aria-hidden="true">*</span></span>
+                    </label>
+                    <input
+                      type="number"
+                      id="DMC"
+                      name="DMC"
+                      class="field-input"
+                      step="any"
+                      min="0"
+                      placeholder="e.g. 12.5"
+                      required
+                    >
+                    <p class="field-hint">Organic layer moisture rating</p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="ISI" class="field-label">
+                      <span>Initial Spread Index (ISI)<span class="field-required" aria-hidden="true">*</span></span>
+                    </label>
+                    <input
+                      type="number"
+                      id="ISI"
+                      name="ISI"
+                      class="field-input"
+                      step="any"
+                      min="0"
+                      placeholder="e.g. 4.0"
+                      required
+                    >
+                    <p class="field-hint">Expected rate of fire spread</p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Group C: Additional Parameters -->
+              <fieldset class="field-group">
+                <legend class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Additional Parameters</legend>
+                <div class="group-header">
+                  <div class="group-title-wrap">
+                    <span class="group-icon" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                      </svg>
+                    </span>
+                    <h3 class="group-title">Additional Parameters</h3>
+                  </div>
+                  <span class="group-tag">Group C &bull; 2 Inputs</span>
+                </div>
+
+                <div class="fields-grid fields-grid--2">
+                  <div class="form-field">
+                    <label for="Classes" class="field-label">
+                      <span>Classes<span class="field-required" aria-hidden="true">*</span></span>
+                      <span class="field-unit">0 / 1</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="Classes"
+                      name="Classes"
+                      class="field-input"
+                      step="1"
+                      min="0"
+                      max="1"
+                      placeholder="0 or 1"
+                      required
+                    >
+                    <p class="field-hint">Encoded fire class: 0 = Not Fire, 1 = Fire</p>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="Region" class="field-label">
+                      <span>Region<span class="field-required" aria-hidden="true">*</span></span>
+                      <span class="field-unit">0 / 1</span>
+                    </label>
+                    <input
+                      type="number"
+                      id="Region"
+                      name="Region"
+                      class="field-input"
+                      step="1"
+                      min="0"
+                      max="1"
+                      placeholder="0 or 1"
+                      required
+                    >
+                    <p class="field-hint">Dataset region: 0 = Bejaia, 1 = Sidi-Bel Abbes</p>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-predict">
+                  <span>Predict Fire Weather Index</span>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"/>
+                    <path d="m12 5 7 7-7 7"/>
+                  </svg>
+                </button>
+                <p class="form-footnote">
+                  <span><span class="field-required">*</span> All nine parameters are required for prediction.</span>
+                  <span>Endpoint: POST /predict</span>
+                </p>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right Column: Prediction Result Panel -->
+          <aside id="prediction-result" class="result-column" aria-live="polite">
+            <div class="result-panel">
+              <div class="result-header">
+                <span class="result-kicker">Prediction Output</span>
+                {% if result is defined and result is not none %}
+                  <span class="result-badge result-badge--active">Computed</span>
+                {% else %}
+                  <span class="result-badge">Standby</span>
+                {% endif %}
+              </div>
+
+              <div class="result-readout">
+                <div class="result-label">FIRE WEATHER INDEX (FWI)</div>
+                {% if result is defined and result is not none %}
+                  <div class="result-value" id="fwi-result">{{ result }}</div>
+                {% else %}
+                  <div class="result-value result-value--empty" id="fwi-result">&mdash;</div>
+                {% endif %}
+              </div>
+
+              {% if result is defined and result is not none %}
+                <p class="result-caption">
+                  Predicted Fire Weather Index returned by the Ridge Regression model after StandardScaler feature normalization.
+                </p>
+              {% else %}
+                <p class="result-caption">
+                  No prediction has been requested yet. Submit the nine meteorological and fire-weather inputs to compute the Fire Weather Index.
+                </p>
+              {% endif %}
+            </div>
+
+            <div class="model-spec-panel">
+              <h3 class="spec-title">Model Architecture</h3>
+              <ul class="spec-list">
+                <li class="spec-item">
+                  <span class="spec-key">Estimator</span>
+                  <span class="spec-val">Ridge Regression</span>
+                </li>
+                <li class="spec-item">
+                  <span class="spec-key">Preprocessing</span>
+                  <span class="spec-val">StandardScaler</span>
+                </li>
+                <li class="spec-item">
+                  <span class="spec-key">Feature Vector</span>
+                  <span class="spec-val">9 Ordered Inputs</span>
+                </li>
+                <li class="spec-item">
+                  <span class="spec-key">Monitored Regions</span>
+                  <span class="spec-val">Bejaia / Sidi-Bel Abbes</span>
+                </li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-title">Algerian Forest Fires &ndash; FWI Prediction</p>
+        <p class="footer-description">Machine Learning-Based Forest Fire Weather Index Prediction.</p>
+      </div>
+      <div class="footer-meta">Wildfire Intelligence Platform</div>
+    </div>
+  </footer>
+
+  {% if result is defined and result is not none %}
+  <script>
+    (function () {
+      var target = document.getElementById('prediction-workspace');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    })();
+  </script>
+  {% endif %}
+</body>
+</html>
